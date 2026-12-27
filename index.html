@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoFree Lab — Local AI Voice Studio</title>
+  <title>EchoFree Lab — AI Voice Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #04070e;
-      --surface: #0a101d;
-      --surface-2: #0f172a;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(59, 130, 246, 0.35);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --blue: #3b82f6;
-      --blue-deep: #1d4ed8;
-      --cyan: #38bdf8;
+      --bg: #050507;
+      --sidebar: #09090b;
+      --panel: #0c0c10;
+      --surface: #121218;
+      --border: #1e1e26;
+      --border-hover: #2d2d3a;
+      --text: #f4f4f5;
+      --muted: #8e8e98;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.12);
       --green: #10b981;
     }
 
@@ -31,490 +31,454 @@
     }
 
     body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.10), transparent 40%),
-        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-      background-size: auto, auto, 38px 38px, 38px 38px;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+    }
+
+    /* Left Sidebar (ElevenLabs style) */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-    }
-
-    /* Floating Top Bar */
-    .topbar {
-      width: 100%;
-      max-width: 1180px;
-      margin: 18px auto 0;
-      padding: 0 20px;
-    }
-
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(10, 16, 29, 0.8);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      padding: 18px 12px;
+      gap: 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 800;
-      font-size: 16.5px;
+      gap: 10px;
+      padding: 6px 10px 18px;
+      font-size: 16px;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .echo-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2.5px;
-      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .echo-mark span {
-      display: block;
-      width: 3px;
-      border-radius: 99px;
-      background: #ffffff;
-    }
-    .echo-mark span:nth-child(1) { height: 9px; }
-    .echo-mark span:nth-child(2) { height: 18px; }
-    .echo-mark span:nth-child(3) { height: 12px; }
-
-    .brand-tag {
-      color: var(--cyan);
+    .nav-label {
+      font-size: 11px;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5a5a66;
+      padding: 10px 10px 4px;
     }
 
-    .top-badges {
+    .nav-item {
       display: flex;
       align-items: center;
       gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
 
-    .pill {
-      display: inline-flex;
+    .nav-item:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .plan-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
     }
 
-    .pill-dot {
+    .dot {
       width: 7px;
       height: 7px;
       border-radius: 999px;
       background: var(--green);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+      display: inline-block;
     }
 
-    /* Main Studio Grid */
-    .shell {
-      width: 100%;
-      max-width: 1180px;
-      margin: 22px auto 34px;
-      padding: 0 20px;
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 18px;
-      align-items: start;
+    .plan-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
     }
 
-    .card {
-      background: rgba(10, 16, 29, 0.88);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    /* Main Workspace */
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    /* Left: Script Canvas */
-    .canvas-header {
+    .topbar {
+      height: 58px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--bg);
     }
 
-    .canvas-title {
-      font-size: 13.5px;
+    .topbar-title {
+      font-size: 15px;
       font-weight: 600;
-      color: #e2e8f0;
+      letter-spacing: -0.01em;
     }
 
-    .canvas-tools {
-      display: flex;
-      gap: 8px;
-    }
-
-    .chip-btn {
-      background: var(--surface-2);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 10px;
+    .status-pill {
       font-size: 12px;
+      color: #60a5fa;
+      background: var(--blue-soft);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
     }
 
-    .chip-btn:hover {
-      border-color: var(--border-strong);
-      color: #ffffff;
+    /* Split Editor + Right Inspector */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      overflow: hidden;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 360px;
     }
 
     textarea {
+      flex: 1;
       width: 100%;
-      min-height: 360px;
       background: transparent;
       color: var(--text);
       border: none;
       padding: 22px;
       font-size: 15.5px;
-      line-height: 1.72;
-      resize: vertical;
+      line-height: 1.7;
+      resize: none;
       outline: none;
     }
 
     textarea::placeholder {
-      color: var(--dim);
+      color: #52525e;
     }
 
-    .canvas-footer {
+    .editor-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: rgba(4, 7, 14, 0.45);
       gap: 12px;
-      flex-wrap: wrap;
+      background: rgba(18, 18, 24, 0.6);
     }
 
-    .metrics {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .stats {
       font-size: 12.5px;
       color: var(--muted);
+      display: flex;
+      gap: 14px;
     }
 
-    .metrics strong {
-      color: #e2e8f0;
-      font-weight: 600;
-    }
-
-    .actions {
+    .editor-actions {
       display: flex;
       gap: 10px;
     }
 
-    /* Right: Echo Lab Console */
-    .console {
-      padding: 20px;
+    /* Right Settings Panel */
+    .settings-pane {
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      padding: 22px 20px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
+      overflow-y: auto;
     }
 
-    .console-section {
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .control-group {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .label {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
     select {
       width: 100%;
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 13px;
+      padding: 11px 12px;
       font-size: 13.5px;
       font-weight: 500;
       outline: none;
       cursor: pointer;
-      transition: border-color 0.15s;
     }
 
     select:focus {
       border-color: var(--blue);
     }
 
-    .engine-box {
-      background: rgba(4, 7, 14, 0.55);
+    .model-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 13px;
     }
 
-    .engine-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .engine-name {
+    .model-name {
       font-size: 13.5px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .engine-tag {
-      font-size: 11px;
       font-weight: 600;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 2px 7px;
-      border-radius: 6px;
+      margin-bottom: 4px;
     }
 
-    .engine-desc {
+    .model-desc {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 12px;
+      line-height: 1.45;
     }
 
-    .progress-meta {
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-label {
       display: flex;
       justify-content: space-between;
       font-size: 11.5px;
-      color: #cbd5e1;
-      margin-bottom: 7px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
     progress {
       width: 100%;
-      height: 7px;
+      height: 6px;
       border-radius: 999px;
       overflow: hidden;
       appearance: none;
-      background: #172033;
+      background: #1e1e28;
     }
 
     progress::-webkit-progress-bar {
-      background: #172033;
+      background: #1e1e28;
       border-radius: 999px;
     }
 
     progress::-webkit-progress-value {
-      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
       border-radius: 999px;
     }
 
-    .perks {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .perk {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .perk-value {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .perk-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Buttons */
-    button.btn-primary,
-    button.btn-secondary {
-      border-radius: 10px;
-      padding: 11px 18px;
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s, opacity 0.15s;
+      transition: background 0.15s, opacity 0.15s;
       white-space: nowrap;
-      border: none;
     }
 
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #ffffff;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+      background: var(--blue);
+      color: #fff;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      background: var(--blue-hover);
     }
 
     .btn-secondary {
-      background: var(--surface-2);
-      color: #e2e8f0;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      color: #ffffff;
+      border-color: var(--border-hover);
+      background: #181820;
     }
 
-    footer {
-      text-align: center;
+    .btn-clear {
+      background: transparent;
+      color: var(--muted);
       font-size: 12px;
-      color: var(--dim);
-      padding-bottom: 24px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+    }
+
+    .btn-clear:hover {
+      color: var(--text);
+      border-color: var(--border);
     }
 
     @media (max-width: 900px) {
-      .shell {
+      body {
         grid-template-columns: 1fr;
+        height: auto;
+        overflow: auto;
       }
-      .top-badges {
+      .sidebar {
         display: none;
       }
-      textarea {
-        min-height: 240px;
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .settings-pane {
+        border-left: none;
+        border-top: 1px solid var(--border);
       }
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="echo-mark"><span></span><span></span><span></span></div>
-        EchoFree <span class="brand-tag">Lab</span>
-      </div>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">E</div>
+      EchoFree Lab
+    </div>
 
-      <div class="top-badges">
-        <div class="pill"><span class="pill-dot"></span> 100% Browser-Local</div>
-        <div class="pill">No Credits • No Login</div>
-      </div>
+    <div class="nav-label">Studio</div>
+    <div class="nav-item active">Text to Speech</div>
+    <div class="nav-item">Voice Library</div>
+    <div class="nav-item">Export Audio</div>
+
+    <div class="sidebar-footer">
+      <div class="plan-title"><span class="dot"></span> Unlimited Local</div>
+      <div class="plan-sub">Runs 100% in your browser. Zero credits, zero sign-ups, $0 forever.</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">Text to Speech</div>
+      <div class="status-pill">Kokoro-82M • Private Browser AI</div>
+    </header>
+
+    <div class="workspace">
+      <section class="editor-pane">
+        <div class="editor-box">
+          <textarea id="inputText" placeholder="Start typing or paste your YouTube script here to generate a studio-quality voiceover..."></textarea>
+
+          <div class="editor-footer">
+            <div class="stats">
+              <span id="wordCount">0 words</span>
+              <span id="charCount">0 characters</span>
+              <span id="estDuration">~0 sec</span>
+              <button class="btn-clear" id="clearBtn" type="button">Clear</button>
+            </div>
+
+            <div class="editor-actions">
+              <button id="saveButton" class="btn-secondary" disabled>↓ Download</button>
+              <button id="playButton" class="btn-primary" disabled>▶ Generate speech</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="settings-pane">
+        <div class="control-group">
+          <div class="section-title">Voice</div>
+          <select id="voiceSelect" disabled>
+            <option value="af_heart">Heart — American Female</option>
+            <option value="af_bella">Bella — American Female</option>
+            <option value="af_nicole">Nicole — American Female</option>
+            <option value="af_sarah">Sarah — American Female</option>
+            <option value="af_sky">Sky — American Female</option>
+            <option value="am_adam">Adam — American Male</option>
+            <option value="am_michael">Michael — American Male</option>
+            <option value="bf_emma">Emma — British Female</option>
+            <option value="bf_isabella">Isabella — British Female</option>
+            <option value="bm_george">George — British Male</option>
+            <option value="bm_lewis">Lewis — British Male</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="section-title">Model</div>
+          <div class="model-card">
+            <div class="model-name">Kokoro-82M v1.0</div>
+            <div class="model-desc">
+              Fast, natural neural TTS running locally via WebGPU/WASM. Cached after the first load.
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span id="progressText">Loading engine: 0%</span>
+                <span>One-time cache</span>
+              </div>
+              <progress id="progressBar" value="0" max="100"></progress>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
-
-  <main class="shell">
-    <!-- Left: Script Canvas -->
-    <section class="card">
-      <div class="canvas-header">
-        <div class="canvas-title">Script Studio</div>
-        <div class="canvas-tools">
-          <button type="button" class="chip-btn" id="sampleBtn">Load sample</button>
-          <button type="button" class="chip-btn" id="clearBtn">Clear</button>
-        </div>
-      </div>
-
-      <textarea id="inputText" placeholder="Paste your YouTube script, narration, or podcast intro here..."></textarea>
-
-      <div class="canvas-footer">
-        <div class="metrics">
-          <span><strong id="wordCount">0</strong> words</span>
-          <span><strong id="charCount">0</strong> chars</span>
-          <span>Est. <strong id="estDuration">0 sec</strong></span>
-        </div>
-
-        <div class="actions">
-          <button id="saveButton" class="btn-secondary" disabled>↓ Download Audio</button>
-          <button id="playButton" class="btn-primary" disabled>▶ Generate Voice</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right: EchoFree Lab Console -->
-    <aside class="card console">
-      <div class="console-section">
-        <div class="label">Voice Model</div>
-        <select id="voiceSelect" disabled>
-          <option value="af_heart">Heart — US Female</option>
-          <option value="af_bella">Bella — US Female</option>
-          <option value="af_nicole">Nicole — US Female</option>
-          <option value="af_sarah">Sarah — US Female</option>
-          <option value="af_sky">Sky — US Female</option>
-          <option value="am_adam">Adam — US Male</option>
-          <option value="am_michael">Michael — US Male</option>
-          <option value="bf_emma">Emma — UK Female</option>
-          <option value="bf_isabella">Isabella — UK Female</option>
-          <option value="bm_george">George — UK Male</option>
-          <option value="bm_lewis">Lewis — UK Male</option>
-        </select>
-      </div>
-
-      <div class="console-section">
-        <div class="label">Local Audio Engine</div>
-        <div class="engine-box">
-          <div class="engine-head">
-            <span class="engine-name">Kokoro-82M</span>
-            <span class="engine-tag">v1.0 ONNX</span>
-          </div>
-          <p class="engine-desc">
-            Processes directly on your device with zero server queues. Cached in your browser after the first download.
-          </p>
-
-          <div class="progress-meta">
-            <span id="progressText">Loading engine: 0%</span>
-            <span>Cached locally</span>
-          </div>
-          <progress id="progressBar" value="0" max="100"></progress>
-        </div>
-      </div>
-
-      <div class="perks">
-        <div class="perk">
-          <div class="perk-value">Unlimited</div>
-          <div class="perk-label">Monthly characters</div>
-        </div>
-        <div class="perk">
-          <div class="perk-value">$0</div>
-          <div class="perk-label">Forever free</div>
-        </div>
-      </div>
-    </aside>
-  </main>
-
-  <footer>
-    EchoFree Lab • Private, unlimited AI voiceovers powered by Kokoro-82M.
-  </footer>
 
   <script>
     const inputEl = document.getElementById("inputText");
@@ -522,7 +486,6 @@
     const charCountEl = document.getElementById("charCount");
     const estDurationEl = document.getElementById("estDuration");
     const clearBtn = document.getElementById("clearBtn");
-    const sampleBtn = document.getElementById("sampleBtn");
 
     function updateStats() {
       const text = inputEl.value.trim();
@@ -532,24 +495,17 @@
       const mins = Math.floor(seconds / 60);
       const remSec = seconds % 60;
 
-      wordCountEl.textContent = words;
-      charCountEl.textContent = chars;
-      estDurationEl.textContent = mins > 0 ? `${mins}m ${remSec}s` : `${remSec} sec`;
+      wordCountEl.textContent = `${words} words`;
+      charCountEl.textContent = `${chars} characters`;
+      estDurationEl.textContent = mins > 0 ? `~${mins}m ${remSec}s` : `~${remSec} sec`;
     }
 
     inputEl.addEventListener("input", updateStats);
-
     clearBtn.addEventListener("click", () => {
       inputEl.value = "";
       updateStats();
       inputEl.focus();
     });
-
-    sampleBtn.addEventListener("click", () => {
-      inputEl.value = "Welcome to EchoFree Lab. You are listening to a studio-quality voiceover generated completely free right inside your browser—with no credits, no sign-ups, and no monthly limits.";
-      updateStats();
-    });
-
     updateStats();
   </script>
 

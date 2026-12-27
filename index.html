@@ -3,277 +3,526 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EchoFree Lab — Free Unlimited AI Voiceover</title>
+  <title>EchoFree Lab — Local AI Voice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0e1628;
-      --border: #1e2d4a;
-      --text: #f1f5f9;
+      --bg: #04070e;
+      --surface: #0a101d;
+      --surface-2: #0f172a;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(59, 130, 246, 0.35);
+      --text: #f8fafc;
       --muted: #94a3b8;
+      --dim: #64748b;
       --blue: #3b82f6;
-      --blue-hover: #2563eb;
-      --blue-glow: rgba(59, 130, 246, 0.25);
+      --blue-deep: #1d4ed8;
+      --cyan: #38bdf8;
+      --green: #10b981;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #0f1f40 0%, var(--bg) 55%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.10), transparent 40%),
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: auto, auto, 38px 38px, 38px 38px;
       color: var(--text);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
-      padding: 40px 20px;
+      flex-direction: column;
     }
 
-    .container {
+    /* Floating Top Bar */
+    .topbar {
       width: 100%;
-      max-width: 820px;
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 20px;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 28px;
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(10, 16, 29, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
     }
 
-    .badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #60a5fa;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      font-size: 36px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
       font-weight: 800;
+      font-size: 16.5px;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #ffffff 0%, #60a5fa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.5;
+    .echo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+    }
+
+    .echo-mark span {
+      display: block;
+      width: 3px;
+      border-radius: 99px;
+      background: #ffffff;
+    }
+    .echo-mark span:nth-child(1) { height: 9px; }
+    .echo-mark span:nth-child(2) { height: 18px; }
+    .echo-mark span:nth-child(3) { height: 12px; }
+
+    .brand-tag {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    /* Main Studio Grid */
+    .shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 22px auto 34px;
+      padding: 0 20px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
     }
 
     .card {
-      background: var(--card);
+      background: rgba(10, 16, 29, 0.88);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Left: Script Canvas */
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .canvas-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .canvas-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
     }
 
     textarea {
       width: 100%;
-      min-height: 240px;
-      background: #090f1d;
+      min-height: 360px;
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 15px;
-      line-height: 1.6;
+      border: none;
+      padding: 22px;
+      font-size: 15.5px;
+      line-height: 1.72;
       resize: vertical;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    textarea:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px var(--blue-glow);
+    textarea::placeholder {
+      color: var(--dim);
     }
 
-    .stats {
+    .canvas-footer {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      margin-bottom: 18px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .progress-wrap {
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 20px;
-    }
-
-    .progress-label {
-      display: flex;
       justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    progress {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      appearance: none;
-      background: #17233b;
-    }
-
-    progress::-webkit-progress-bar {
-      background: #17233b;
-      border-radius: 999px;
-    }
-
-    progress::-webkit-progress-value {
-      background: linear-gradient(90deg, #2563eb, #60a5fa);
-      border-radius: 999px;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(4, 7, 14, 0.45);
       gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .metrics {
+      display: flex;
       align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .metrics strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Right: Echo Lab Console */
+    .console {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .console-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
     select {
-      background: #090f1d;
+      width: 100%;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 14px;
+      padding: 12px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
       outline: none;
       cursor: pointer;
+      transition: border-color 0.15s;
     }
 
     select:focus {
       border-color: var(--blue);
     }
 
-    button {
-      border: none;
+    .engine-box {
+      background: rgba(4, 7, 14, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .engine-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .engine-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .engine-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .engine-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+
+    progress {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      appearance: none;
+      background: #172033;
+    }
+
+    progress::-webkit-progress-bar {
+      background: #172033;
+      border-radius: 999px;
+    }
+
+    progress::-webkit-progress-value {
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      border-radius: 999px;
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .perk {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 18px;
+      padding: 10px;
+    }
+
+    .perk-value {
       font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .perk-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    button.btn-primary,
+    button.btn-secondary {
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+      transition: transform 0.1s, background 0.15s, opacity 0.15s;
       white-space: nowrap;
+      border: none;
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     .btn-primary {
-      background: var(--blue);
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
       color: #ffffff;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--blue-hover);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
     }
 
     .btn-secondary {
-      background: #17233b;
+      background: var(--surface-2);
       color: #e2e8f0;
       border: 1px solid var(--border);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: #1e2d4a;
+      border-color: var(--border-strong);
+      color: #ffffff;
     }
 
     footer {
       text-align: center;
-      margin-top: 22px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--dim);
+      padding-bottom: 24px;
     }
 
-    @media (max-width: 640px) {
-      .controls {
+    @media (max-width: 900px) {
+      .shell {
         grid-template-columns: 1fr;
       }
-      h1 {
-        font-size: 28px;
+      .top-badges {
+        display: none;
+      }
+      textarea {
+        min-height: 240px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="badge">100% Free • Unlimited • Private</div>
-      <h1>EchoFree Lab</h1>
-      <p class="subtitle">
-        Generate studio-quality AI voiceovers right in your browser. No credits, no sign-ups, no limits.
-      </p>
-    </header>
-
-    <main class="card">
-      <textarea id="inputText" placeholder="Paste your YouTube script, article, or voiceover text here..."></textarea>
-
-      <div class="stats">
-        <span id="wordCount">0 words • 0 characters</span>
-        <span id="estDuration">Est. audio: 0 sec</span>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="echo-mark"><span></span><span></span><span></span></div>
+        EchoFree <span class="brand-tag">Lab</span>
       </div>
 
-      <div class="progress-wrap">
-        <div class="progress-label">
-          <span id="progressText">Loading AI voice engine: 0%</span>
-          <span>First load only (cached locally)</span>
-        </div>
-        <progress id="progressBar" value="0" max="100"></progress>
+      <div class="top-badges">
+        <div class="pill"><span class="pill-dot"></span> 100% Browser-Local</div>
+        <div class="pill">No Credits • No Login</div>
       </div>
-
-      <div class="controls">
-        <select id="voiceSelect" disabled>
-          <option value="af_heart">Heart (US Female)</option>
-          <option value="af_bella">Bella (US Female)</option>
-          <option value="af_nicole">Nicole (US Female)</option>
-          <option value="af_sarah">Sarah (US Female)</option>
-          <option value="af_sky">Sky (US Female)</option>
-          <option value="am_adam">Adam (US Male)</option>
-          <option value="am_michael">Michael (US Male)</option>
-          <option value="bf_emma">Emma (UK Female)</option>
-          <option value="bf_isabella">Isabella (UK Female)</option>
-          <option value="bm_george">George (UK Male)</option>
-          <option value="bm_lewis">Lewis (UK Male)</option>
-        </select>
-
-        <button id="playButton" class="btn-primary" disabled>▶ Generate & Play</button>
-        <button id="saveButton" class="btn-secondary" disabled>↓ Download Audio</button>
-      </div>
-    </main>
-
-    <footer>
-      EchoFree Lab • Runs 100% locally in your browser using Kokoro-82M.
-    </footer>
+    </div>
   </div>
+
+  <main class="shell">
+    <!-- Left: Script Canvas -->
+    <section class="card">
+      <div class="canvas-header">
+        <div class="canvas-title">Script Studio</div>
+        <div class="canvas-tools">
+          <button type="button" class="chip-btn" id="sampleBtn">Load sample</button>
+          <button type="button" class="chip-btn" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <textarea id="inputText" placeholder="Paste your YouTube script, narration, or podcast intro here..."></textarea>
+
+      <div class="canvas-footer">
+        <div class="metrics">
+          <span><strong id="wordCount">0</strong> words</span>
+          <span><strong id="charCount">0</strong> chars</span>
+          <span>Est. <strong id="estDuration">0 sec</strong></span>
+        </div>
+
+        <div class="actions">
+          <button id="saveButton" class="btn-secondary" disabled>↓ Download Audio</button>
+          <button id="playButton" class="btn-primary" disabled>▶ Generate Voice</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: EchoFree Lab Console -->
+    <aside class="card console">
+      <div class="console-section">
+        <div class="label">Voice Model</div>
+        <select id="voiceSelect" disabled>
+          <option value="af_heart">Heart — US Female</option>
+          <option value="af_bella">Bella — US Female</option>
+          <option value="af_nicole">Nicole — US Female</option>
+          <option value="af_sarah">Sarah — US Female</option>
+          <option value="af_sky">Sky — US Female</option>
+          <option value="am_adam">Adam — US Male</option>
+          <option value="am_michael">Michael — US Male</option>
+          <option value="bf_emma">Emma — UK Female</option>
+          <option value="bf_isabella">Isabella — UK Female</option>
+          <option value="bm_george">George — UK Male</option>
+          <option value="bm_lewis">Lewis — UK Male</option>
+        </select>
+      </div>
+
+      <div class="console-section">
+        <div class="label">Local Audio Engine</div>
+        <div class="engine-box">
+          <div class="engine-head">
+            <span class="engine-name">Kokoro-82M</span>
+            <span class="engine-tag">v1.0 ONNX</span>
+          </div>
+          <p class="engine-desc">
+            Processes directly on your device with zero server queues. Cached in your browser after the first download.
+          </p>
+
+          <div class="progress-meta">
+            <span id="progressText">Loading engine: 0%</span>
+            <span>Cached locally</span>
+          </div>
+          <progress id="progressBar" value="0" max="100"></progress>
+        </div>
+      </div>
+
+      <div class="perks">
+        <div class="perk">
+          <div class="perk-value">Unlimited</div>
+          <div class="perk-label">Monthly characters</div>
+        </div>
+        <div class="perk">
+          <div class="perk-value">$0</div>
+          <div class="perk-label">Forever free</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    EchoFree Lab • Private, unlimited AI voiceovers powered by Kokoro-82M.
+  </footer>
 
   <script>
     const inputEl = document.getElementById("inputText");
     const wordCountEl = document.getElementById("wordCount");
+    const charCountEl = document.getElementById("charCount");
     const estDurationEl = document.getElementById("estDuration");
+    const clearBtn = document.getElementById("clearBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
 
     function updateStats() {
       const text = inputEl.value.trim();
@@ -283,13 +532,24 @@
       const mins = Math.floor(seconds / 60);
       const remSec = seconds % 60;
 
-      wordCountEl.textContent = `${words} words • ${chars} characters`;
-      estDurationEl.textContent = mins > 0
-        ? `Est. audio: ${mins}m ${remSec}s`
-        : `Est. audio: ${remSec} sec`;
+      wordCountEl.textContent = words;
+      charCountEl.textContent = chars;
+      estDurationEl.textContent = mins > 0 ? `${mins}m ${remSec}s` : `${remSec} sec`;
     }
 
     inputEl.addEventListener("input", updateStats);
+
+    clearBtn.addEventListener("click", () => {
+      inputEl.value = "";
+      updateStats();
+      inputEl.focus();
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      inputEl.value = "Welcome to EchoFree Lab. You are listening to a studio-quality voiceover generated completely free right inside your browser—with no credits, no sign-ups, and no monthly limits.";
+      updateStats();
+    });
+
     updateStats();
   </script>
 

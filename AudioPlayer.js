@@ -41,9 +41,10 @@ export class AudioPlayer {
       `Generating audio (${this.processedAudioChunks}/${this.totalAudioChunks})...`
     );
 
-    // Wait until ALL chunks finish before building the player (no autoplay!)
+    // Always build and show the player bar as soon as audio is ready (no autoplay!)
+    this.buildAndShowPlayer();
+
     if (this.totalAudioChunks > 0 && this.processedAudioChunks >= this.totalAudioChunks) {
-      this.buildAndShowPlayer();
       updateProgress(100, "Ready to play!");
       this.worker.postMessage({ type: "playback_complete" });
       if (this.onPlaybackComplete) {
@@ -162,7 +163,6 @@ export class AudioPlayer {
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  // Compatibility methods kept so main.js & ButtonHandler.js don't error
   playQueue() {}
   stop() {
     this.isPlaying = false;

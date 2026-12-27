@@ -168,7 +168,7 @@ tts_worker.addEventListener("error", onErrorReceived);
 document.addEventListener('DOMContentLoaded', async () => {
   updateProgress(0, "Initializing Kokoro model...");
   document.getElementById("progressContainer").style.display = "block";
-  document.getElementById("ta").value = await (await fetch('./end.txt')).text();
+  document.getElementById("ta").value = "";
   buttonHandler.init();
 });
 

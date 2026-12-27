@@ -3,102 +3,179 @@ import { updateProgress } from "./updateProgress.js";
 const SAMPLE_RATE = 24000;
 
 export class AudioPlayer {
-
   constructor(worker) {
     this.audioContext = new AudioContext();
     this.audioQueue = [];
+    this.rawChunks = [];
     this.isPlaying = false;
     this.worker = worker;
     this.totalAudioChunks = 0;
     this.processedAudioChunks = 0;
-    this.currentSource = null; // Track current audio source for stopping
+    this.currentSource = null;
+    this.currentAudioUrl = null;
+    this.playerContainer = null;
   }
 
   setTotalChunks(totalChunks) {
     this.totalAudioChunks = totalChunks;
     this.processedAudioChunks = 0;
+    this.audioQueue = [];
+    this.rawChunks = [];
+    this.isPlaying = false;
+    this.clearPlayerUI();
+    updateProgress(0, `Generating audio (0/${totalChunks})...`);
   }
 
   async queueAudio(audioData) {
-    const audioData2 = new Float32Array(audioData);
-    const audioBuffer = this.audioContext.createBuffer(1, audioData2.length, SAMPLE_RATE);
-    audioBuffer.getChannelData(0).set(audioData2);
-    this.audioQueue.push(audioBuffer);
-    this.playAudioQueue();
-  }
+    const floatData = new Float32Array(audioData);
+    this.rawChunks.push(floatData);
+    this.processedAudioChunks++;
 
-  async playAudioQueue() {
-    if (this.isPlaying || this.audioQueue.length === 0) return;
+    const percent =
+      this.totalAudioChunks > 0
+        ? Math.min(100, Math.round((this.processedAudioChunks / this.totalAudioChunks) * 100))
+        : 100;
 
-    this.isPlaying = true;
-    try {
-      while (this.audioQueue.length > 0) {
-        const source = this.audioContext.createBufferSource();
-        this.currentSource = source; // Store current source for stopping
-        source.buffer = this.audioQueue.shift();
-        source.connect(this.audioContext.destination);
+    updateProgress(
+      percent,
+      `Generating audio (${this.processedAudioChunks}/${this.totalAudioChunks})...`
+    );
 
-        if (this.audioContext.state === "suspended") {
-          await this.audioContext.resume();
-          console.log("AudioContext resumed.");
-        }
-
-        console.log("Playing audio buffer");
-        await new Promise((resolve) => {
-          source.onended = () => {
-            this.currentSource = null; // Clear reference when playback ends
-            resolve();
-          };
-          source.start();
-        });
-
-        console.log("Audio playback finished.");
-
-        // Update progress tracking
-        this.processedAudioChunks++;
-        const percent = Math.min((this.processedAudioChunks / this.totalAudioChunks) * 100, 99);
-        updateProgress(percent, "Processing text...");
-
-        this.worker.postMessage({type: "buffer_processed"});
+    // Wait until ALL chunks finish before building the player (no autoplay!)
+    if (this.totalAudioChunks > 0 && this.processedAudioChunks >= this.totalAudioChunks) {
+      this.buildAndShowPlayer();
+      updateProgress(100, "Ready to play!");
+      this.worker.postMessage({ type: "playback_complete" });
+      if (this.onPlaybackComplete) {
+        this.onPlaybackComplete();
       }
-    } catch (error) {
-      console.error("Error during audio playback:", error);
-    } finally {
-      this.isPlaying = false;
     }
   }
 
-  // Stop audio playback and clear the queue
+  buildAndShowPlayer() {
+    const totalLength = this.rawChunks.reduce((sum, chunk) => sum + chunk.length, 0);
+    const merged = new Float32Array(totalLength);
+    let offset = 0;
+    for (const chunk of this.rawChunks) {
+      merged.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    const wavBlob = this.encodeWAV(merged, SAMPLE_RATE);
+    if (this.currentAudioUrl) {
+      URL.revokeObjectURL(this.currentAudioUrl);
+    }
+    this.currentAudioUrl = URL.createObjectURL(wavBlob);
+
+    this.ensurePlayerContainer();
+    this.playerContainer.style.display = "flex";
+
+    const audioEl = this.playerContainer.querySelector("#efl-audio");
+    const downloadLink = this.playerContainer.querySelector("#efl-download");
+
+    audioEl.src = this.currentAudioUrl;
+    audioEl.load();
+    downloadLink.href = this.currentAudioUrl;
+    downloadLink.download = `echofree-lab-${Date.now()}.wav`;
+  }
+
+  ensurePlayerContainer() {
+    if (this.playerContainer) return;
+
+    const container = document.createElement("div");
+    container.id = "efl-player-box";
+    container.style.cssText = `
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 20px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    `;
+
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <span style="font-size:12.5px;font-weight:600;color:#38bdf8;">
+          ● Voiceover Ready — Click Play to Listen
+        </span>
+        <a id="efl-download" href="#" download="echofree-lab.wav"
+           style="font-size:12px;font-weight:600;color:#f8fafc;background:#2563eb;padding:6px 12px;border-radius:8px;text-decoration:none;">
+          ↓ Download WAV
+        </a>
+      </div>
+      <audio id="efl-audio" controls style="width:100%;height:38px;"></audio>
+    `;
+
+    const footer = document.querySelector(".canvas-footer");
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(container, footer);
+    } else {
+      document.body.appendChild(container);
+    }
+
+    this.playerContainer = container;
+  }
+
+  clearPlayerUI() {
+    if (this.playerContainer) {
+      const audioEl = this.playerContainer.querySelector("#efl-audio");
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      this.playerContainer.style.display = "none";
+    }
+  }
+
+  encodeWAV(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++, offset += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  // Compatibility methods kept so main.js & ButtonHandler.js don't error
+  playQueue() {}
   stop() {
-    console.log("Stopping audio playback");
-    
-    // Stop the currently playing source if any
-    if (this.currentSource) {
-      try {
-        this.currentSource.stop();
-        this.currentSource = null;
-      } catch (error) {
-        console.error("Error stopping current source:", error);
-      }
-    }
-    
-    this.audioQueue = [];
     this.isPlaying = false;
-    
-    if (this.worker) {
-      this.worker.postMessage({
-        type: "stop"
-      });
-    }
+    this.audioQueue = [];
+    this.rawChunks = [];
+    this.clearPlayerUI();
   }
-
   close() {
-    if (this.audioContext && this.audioContext.state !== "closed") {
+    if (this.currentAudioUrl) {
+      URL.revokeObjectURL(this.currentAudioUrl);
+    }
+    if (this.audioContext) {
       this.audioContext.close();
     }
-  }
-
-  getAudioContext() {
-    return this.audioContext;
   }
 }

@@ -11,7 +11,7 @@ async function detectWebGPU() {
   }
 }
 
-const device = await detectWebGPU() ? "webgpu" : "wasm";
+const device = "wasm";
 self.postMessage({ status: "loading_model_start", device });
 
 let model_id = "onnx-community/Kokoro-82M-v1.0-ONNX";

@@ -4,7 +4,7 @@ const SAMPLE_RATE = 24000;
 
 export class AudioPlayer {
   constructor(worker) {
-    this.audioContext = new AudioContext();
+    this.audioContext = null;
     this.audioQueue = [];
     this.rawChunks = [];
     this.isPlaying = false;
@@ -22,7 +22,7 @@ export class AudioPlayer {
     this.audioQueue = [];
     this.rawChunks = [];
     this.isPlaying = false;
-    this.clearPlayerUI();
+    this.showGeneratingStatus(0, totalChunks);
     updateProgress(0, `Generating audio (0/${totalChunks})...`);
   }
 
@@ -41,16 +41,37 @@ export class AudioPlayer {
       `Generating audio (${this.processedAudioChunks}/${this.totalAudioChunks})...`
     );
 
-    // Always build and show the player bar as soon as audio is ready (no autoplay!)
-    this.buildAndShowPlayer();
+    this.showGeneratingStatus(this.processedAudioChunks, this.totalAudioChunks);
 
+    // Only build the full WAV file ONCE after ALL chunks finish (saves Safari RAM)
     if (this.totalAudioChunks > 0 && this.processedAudioChunks >= this.totalAudioChunks) {
+      this.buildAndShowPlayer();
       updateProgress(100, "Ready to play!");
       this.worker.postMessage({ type: "playback_complete" });
       if (this.onPlaybackComplete) {
         this.onPlaybackComplete();
       }
     }
+  }
+
+  showGeneratingStatus(done, total) {
+    this.ensurePlayerContainer();
+    this.playerContainer.style.display = "flex";
+    const statusText = this.playerContainer.querySelector("#efl-status-text");
+    const downloadLink = this.playerContainer.querySelector("#efl-download");
+    const audioEl = this.playerContainer.querySelector("#efl-audio");
+
+    const secondsReady = Math.round(
+      this.rawChunks.reduce((sum, c) => sum + c.length, 0) / SAMPLE_RATE
+    );
+
+    statusText.textContent =
+      total > 0
+        ? `⏳ Generating part ${done} of ${total} (${secondsReady}s buffered)...`
+        : `⏳ Preparing voiceover...`;
+    statusText.style.color = "#93c5fd";
+    downloadLink.style.display = "none";
+    audioEl.style.display = "none";
   }
 
   buildAndShowPlayer() {
@@ -71,11 +92,18 @@ export class AudioPlayer {
     this.ensurePlayerContainer();
     this.playerContainer.style.display = "flex";
 
+    const statusText = this.playerContainer.querySelector("#efl-status-text");
     const audioEl = this.playerContainer.querySelector("#efl-audio");
     const downloadLink = this.playerContainer.querySelector("#efl-download");
 
+    statusText.textContent = "● Voiceover Ready — Click Play to Listen";
+    statusText.style.color = "#38bdf8";
+
+    audioEl.style.display = "block";
     audioEl.src = this.currentAudioUrl;
     audioEl.load();
+
+    downloadLink.style.display = "inline-block";
     downloadLink.href = this.currentAudioUrl;
     downloadLink.download = `echofree-lab-${Date.now()}.wav`;
   }
@@ -98,7 +126,7 @@ export class AudioPlayer {
 
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <span style="font-size:12.5px;font-weight:600;color:#38bdf8;">
+        <span id="efl-status-text" style="font-size:12.5px;font-weight:600;color:#38bdf8;">
           ● Voiceover Ready — Click Play to Listen
         </span>
         <a id="efl-download" href="#" download="echofree-lab.wav"

@@ -95,6 +95,10 @@ const onMessageReceived = async (e) => {switch (e.data.status) {
       updateProgress(progress, `Loading model: ${Math.round(progress)}%`);
       break;
 
+    case "chunk_count":
+      audioPlayer.setTotalChunks(e.data.count);
+      break;
+
     case "stream_audio_data":
       if (buttonHandler.getMode() === "disk") {
         const percent = await audioDiskSaver.addAudioChunk(e.data.audio);
@@ -129,6 +133,7 @@ const onMessageReceived = async (e) => {switch (e.data.status) {
         document.getElementById("streamAudioContext").disabled = false;
       } else if (buttonHandler.getMode() === "stream") {
         // Only reset streaming state when complete is received and we're still in streaming mode
+        audioPlayer.finish();
         buttonHandler.setStreaming(false);
         buttonHandler.setMode("none");
         updateProgress(100, "Streaming complete");

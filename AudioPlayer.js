@@ -43,8 +43,8 @@ export class AudioPlayer {
 
     this.showGeneratingStatus(this.processedAudioChunks, this.totalAudioChunks);
 
-    // Only build the full WAV file ONCE after ALL chunks finish (saves Safari RAM)
-    if (this.totalAudioChunks > 0 && this.processedAudioChunks >= this.totalAudioChunks) {
+    // Build the WAV player once all chunks arrive (or if total wasn't set, build immediately so it never hangs)
+    if (this.totalAudioChunks <= 0 || this.processedAudioChunks >= this.totalAudioChunks) {
       this.buildAndShowPlayer();
       updateProgress(100, "Ready to play!");
       this.worker.postMessage({ type: "playback_complete" });

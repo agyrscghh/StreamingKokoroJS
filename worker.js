@@ -67,11 +67,6 @@ self.addEventListener("message", async (e) => {
       }
       console.log(chunk);
 
-      while (bufferQueueSize >= MAX_QUEUE_SIZE && !shouldStop) {
-        console.log("Waiting for buffer space...");
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        if (shouldStop) break;
-      }
 
       // If stopped during wait, exit the main loop too
       if (shouldStop) {

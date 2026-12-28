@@ -34,23 +34,30 @@ export class AudioPlayer {
     const percent =
       this.totalAudioChunks > 0
         ? Math.min(100, Math.round((this.processedAudioChunks / this.totalAudioChunks) * 100))
-        : 100;
+        : 0;
 
     updateProgress(
       percent,
-      `Generating audio (${this.processedAudioChunks}/${this.totalAudioChunks})...`
+      this.totalAudioChunks > 0
+        ? `Generating audio (${this.processedAudioChunks}/${this.totalAudioChunks})...`
+        : `Generating audio (part ${this.processedAudioChunks})...`
     );
 
     this.showGeneratingStatus(this.processedAudioChunks, this.totalAudioChunks);
 
-    // Build the WAV player once all chunks arrive (or if total wasn't set, build immediately so it never hangs)
-    if (this.totalAudioChunks <= 0 || this.processedAudioChunks >= this.totalAudioChunks) {
-      this.buildAndShowPlayer();
-      updateProgress(100, "Ready to play!");
-      this.worker.postMessage({ type: "playback_complete" });
-      if (this.onPlaybackComplete) {
-        this.onPlaybackComplete();
-      }
+    // Only auto-finish if we KNOW the exact total chunk count and reached it
+    if (this.totalAudioChunks > 0 && this.processedAudioChunks >= this.totalAudioChunks) {
+      this.finish();
+    }
+  }
+
+  finish() {
+    if (this.rawChunks.length === 0) return;
+    this.buildAndShowPlayer();
+    updateProgress(100, "Ready to play!");
+    this.worker.postMessage({ type: "playback_complete" });
+    if (this.onPlaybackComplete) {
+      this.onPlaybackComplete();
     }
   }
 
@@ -68,7 +75,7 @@ export class AudioPlayer {
     statusText.textContent =
       total > 0
         ? `⏳ Generating part ${done} of ${total} (${secondsReady}s buffered)...`
-        : `⏳ Preparing voiceover...`;
+        : `⏳ Generating part ${done} (${secondsReady}s buffered)...`;
     statusText.style.color = "#93c5fd";
     downloadLink.style.display = "none";
     audioEl.style.display = "none";
